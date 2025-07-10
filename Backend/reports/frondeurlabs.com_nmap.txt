@@ -1,0 +1,12 @@
+# Nmap 7.94SVN scan initiated Thu Jul  3 03:33:54 2025 as: nmap -oN reports/frondeurlabs.com_nmap.txt frondeurlabs.com
+Nmap scan report for frondeurlabs.com (156.67.222.28)
+Host is up (0.16s latency).
+Other addresses for frondeurlabs.com (not scanned): 2a02:4780:3:1140:0:12cf:c4f0:2
+Not shown: 962 filtered tcp ports (no-response), 34 closed tcp ports (conn-refused)
+PORT     STATE SERVICE
+21/tcp   open  ftp
+80/tcp   open  http
+443/tcp  open  https
+3306/tcp open  mysql
+
+# Nmap done at Thu Jul  3 03:34:02 2025 -- 1 IP address (1 host up) scanned in 8.55 seconds

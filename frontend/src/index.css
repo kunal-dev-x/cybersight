@@ -1,0 +1,209 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+@tailwind utilities;
+
+/* @theme {
+    --font-vt323: 'VT323', 'monospace';
+}
+
+body {
+  background-color: #000;
+  color: #00FF41;
+  font-family: 'Courier New', monospace;
+}
+
+.bg-hacker-black {
+  background-color: #0a0a0a;
+}
+
+.text-green-code {
+  color: #00FF41;
+}
+
+.text-green-hack {
+  color: #00CC33;
+}
+
+.text-neon {
+  color: #00FF41;
+}
+
+.glow {
+  box-shadow: 0 0 10px #00FF41;
+  animation: flicker 5s infinite;
+}
+
+.text-neon-pulse {
+  animation: pulse 1s infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes pulse {
+  0%, 100% { color: #00FF41; }
+  50% { color: #00CC33; }
+}
+
+.border-green-matrix {
+  border-color: #00CC33;
+}
+
+.border-neon {
+  border-color: #00FF41;
+}
+
+.bg-green-dark {
+  background-color: #003300;
+}
+
+@keyframes scanlines {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 100%; }
+}
+.animate-scanlines {
+  animation: scanlines 3s linear infinite;
+}
+
+.glow-text {
+  text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00;
+}
+
+.glow-panel {
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+} */
+
+body {
+  background: #000;
+  color: #00ff00;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Neon Colors */
+:root {
+  --neon-green: #00ff00;
+  --neon-cyan: #00f0ff;
+  --neon-purple: #ff00ff;
+}
+
+/* Glitch Effect */
+.glitch {
+  position: relative;
+  animation: glitch 2s infinite;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  color: var(--neon-green);
+}
+
+.glitch::before {
+  left: 2px;
+  text-shadow: -2px 0 var(--neon-cyan);
+  animation: glitch-top 1s infinite;
+  clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+}
+
+.glitch::after {
+  left: -2px;
+  text-shadow: 2px 0 var(--neon-purple);
+  animation: glitch-bottom 1.5s infinite;
+  clip-path: polygon(0 66%, 100% 66%, 100% 100%, 0 100%);
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  2% { transform: translate(-2px, 2px); }
+  4% { transform: translate(2px, -2px); }
+  6% { transform: translate(0); }
+  100% { transform: translate(0); }
+}
+
+@keyframes glitch-top {
+  0% { transform: translate(0); }
+  2% { transform: translate(-1px, 1px); }
+  4% { transform: translate(1px, -1px); }
+  6% { transform: translate(0); }
+  100% { transform: translate(0); }
+}
+
+@keyframes glitch-bottom {
+  0% { transform: translate(0); }
+  2% { transform: translate(1px, -1px); }
+  4% { transform: translate(-1px, 1px); }
+  6% { transform: translate(0); }
+  100% { transform: translate(0); }
+}
+
+/* Scanlines */
+.scanlines {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 1px,
+    rgba(0, 255, 0, 0.05) 1px,
+    rgba(0, 255, 0, 0.05) 2px
+  );
+  pointer-events: none;
+  z-index: 5;
+  animation: scanline-flicker 10s infinite;
+}
+
+@keyframes scanline-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Flicker Effect */
+.flicker {
+  animation: flicker 3s infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Glassmorphism with Hacker Twist */
+.glass-hacker {
+  background: rgba(0, 255, 0, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 255, 0, 0.2);
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+}
+
+/* Terminal Prompt Style */
+.terminal-prompt {
+  position: relative;
+  padding-left: 20px;
+}
+
+.terminal-prompt::before {
+  content: '$ ';
+  color: var(--neon-cyan);
+  position: absolute;
+  left: 0;
+}
+
+/* Terminal Text */
+.terminal-text {
+  text-shadow: 0 0 5px var(--neon-green);
+}
+
+/* Remove Tailwind Gradient Background */
+.gradient-bg {
+  background: none !important;
+}

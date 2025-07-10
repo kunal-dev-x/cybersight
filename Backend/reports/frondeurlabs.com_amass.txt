@@ -1,0 +1,13 @@
+webmail.frondeurlabs.com
+cpanel.frondeurlabs.com
+cpcalendars.frondeurlabs.com
+frondeurlabs.com
+dev.frondeurlabs.com
+www.frondeurlabs.com
+www.research.frondeurlabs.com
+mail.frondeurlabs.com
+autodiscover.frondeurlabs.com
+research.frondeurlabs.com
+cpcontacts.frondeurlabs.com
+webdisk.frondeurlabs.com
+cybersecurity.frondeurlabs.com

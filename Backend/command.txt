@@ -1,0 +1,64 @@
+To run...the project
+
+This must be installed for automation
+pip install celery[redis]
+pip install celery[beat]
+
+
+Terminal 1 To start redis server
+-> sudo systemctl daemon-reload  -(use only if warning came)
+warning -The unit file, source configuration file or drop-ins of redis-server.service changed on disk. Run 'systemctl daemon-reload' to reload units.
+
+-> sudo service redis-server start
+-> sudo service redis-server status
+if properly started it will show - example
+
+redis-server.service - Advanced key-value store
+     Loaded: loaded (/usr/lib/systemd/system/redis-ser>
+     Active: active (running) since Mon 2025-06-30 04:>
+       Docs: http://redis.io/documentation,
+             man:redis-server(1)
+   Main PID: 199 (redis-server)
+     Status: "Ready to accept connections"
+      Tasks: 5 (limit: 4530)
+     Memory: 3.0M (peak: 9.2M swap: 920.0K swap peak: >
+        CPU: 13.767s
+     CGroup: /system.slice/redis-server.service
+             └─199 "/usr/bin/redis-server 127.0.0.1:63>
+
+lines 1-13
+
+
+Terminal 2 to start FastApi for manual sacn 
+-> cd ~/domain-sacning
+-> uvicorn app.main:app --reload
+-> redirect to - http://127.0.0.1:8000/docs
+
+
+Terminal 3 to start Celery Worker
+-> cd ~/domain-sacning (Project directory)
+-> export PYTHONPATH=$(pwd) (only if -> use only if below command is not work...run this and again try below command)
+-> celery -A app.tasks worker --loglevel=info
+
+
+Terminal 4 to to start  Celery Beat for Automated Scans
+-> cd ~/domain-sacning
+-> export PYTHONPATH=$(pwd) (only if -> use only if below command is not work...run this and again try below command)
+-> celery -A celery_beat beat --loglevel=info
+
+Note -> This code is set to Automated sacn for every (5 minutes == 300.0) sec and if want to sacn for 10 min set to (10 min == 600 sec)
+        celery_beat.py 
+        Line to change for 10 min -
+         
+        celery_app.conf.beat_schedule = {
+        "auto_scan_every_5_min": {
+        "task": "app.tasks.scan_asset",
+        "schedule": 300.0,     // change here - 600.0 to sacn for 10 min
+        "args": ("frondeurlabs.com",)
+    }
+}
+
+
+
+To delete delete row from database
+db.scan_results.deleteOne({ _id: ObjectId('6862b270ff401c1d026512a5') })
