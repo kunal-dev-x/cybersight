@@ -10,6 +10,7 @@ celery_app.conf.beat_schedule = {
     "auto_scan_every_3_min": {
         "task": "app.tasks.scan_asset",
         "schedule": 600.0,
+        # "args": ("http://localhost:5173/",)
         "args": ("frondeurlabs.com",)
     }
 }

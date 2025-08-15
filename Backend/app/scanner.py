@@ -1,3 +1,5 @@
+from app.email_utils import send_email_with_attachments
+import asyncio
 import subprocess
 import os
 import re
@@ -124,4 +126,16 @@ def enrich_asset(asset):
 
     collection.insert_one(result)
     print(f"Results saved to MongoDB for {asset}")
+    
+    email_to = os.getenv("EMAIL_TO")
+    subject = f"Scan Completed for {asset}"
+    body = f"The scan for domain '{asset}' has been completed.\nTotal subdomains: {len(all_subdomains)}"
+
+    file_paths = [
+        subfinder_file, amass_file, combined_file,
+        nmap_file, dnsx_file, httpx_file
+    ]
+
+    asyncio.run(send_email_with_attachments(email_to, subject, body, file_paths))
+    print(f"Email sent to {email_to} with scan results.")
     
