@@ -205,14 +205,14 @@ async def manual_amass(asset):
         result_amass = subprocess.run(["amass", "enum", "-passive", "-d", asset], capture_output=True, text=True, check=True)
         
         amass_output = result_amass.stdout.strip()
-        print(f"Failed to extract for the the domain: {asset}")
+        print(f"Subdomains extracted for the the domain: {asset}")
         
     except subprocess.CalledProcessError:
         print(f"Failed to extract the amass for the domain: {asset}")
         return {"message": "Failed to run manual trigger for the amass"}
     
     email_to = os.getenv("EMAIL_TO")
-    subject = f"Manual Subfinder Scan Completed for {asset}"
+    subject = f"Manual Amasss Scan Completed for {asset}"
     body = (
         f"The amass scan for domain '{asset}' has been completed.\n"
         f"Total subdomains: {len(amass_output.splitlines())}\n\n"
@@ -245,3 +245,50 @@ async def manual_amass(asset):
     return amass_output
 
 
+
+
+async def manual_nmap_basic(asset):
+    print(f"Running Nmap basic plan for the manual api trigger for {asset}")
+    
+    try:
+        # nmap -F example.com
+        result = subprocess.run(["nmap", "-F", asset], capture_output=True, text=True, check=True)
+        
+        nmap_output = result.stdout.strip()
+        print(f"Performing Basic Scan (Quick health check of open ports)... for the domain: {asset}")
+        
+    except subprocess.CalledProcessError:
+        print(f"Failed to performing Basic scanning for the domain: {asset}")
+        return {"message": "Error in running nmap"}
+    
+    email_to = os.getenv("EMAIL_TO")
+    subject = f"Manual Scan for nmap is completed for the the domain {asset}"
+    body = (
+        f"The Nmap scan for domain '{asset}' has been completed. \n"
+        f"Results are attached as a .txt file."
+    )
+    
+    message = MIMEMultipart()
+    message["From"] = os.getenv("EMAIL_USER")
+    message["To"] = email_to
+    message["Subject"] = subject
+    
+    message.attach(MIMEText(body, "plain"))
+    
+    mem_file = io.BytesIO(nmap_output.encode("utf-8"))
+    attachment = MIMEApplication(mem_file.read(), _subtype = "txt")
+    attachment.add_header(
+        "Content-Disposition",
+        "attachment",
+        filename = f"{asset}_nmap.txt"
+    )
+    message.attach(attachment)
+    
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()
+        server.login(os.getenv("EMAIL_USER"), os.getenv("EMAIL_PASS"))
+        server.sendmail(os.getenv("EMAIL_USER"), email_to, message.as_string())
+        
+    print(f"Email sent to {email_to} with nmap results attached as txt file.")
+    
+    return nmap_output

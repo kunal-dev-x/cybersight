@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.scanner import manual_subfinder
 from app.scanner import manual_amass
+from app.scanner import manual_nmap_basic
 
 app = FastAPI()
 
@@ -44,6 +45,11 @@ async def trigger_api_subfinder(asset_id: str):
 async def trigger_api_amass(asset_id: str):
     result = await manual_amass(asset_id)
     return {"message": f"Manual Subfinder scan completed for {asset_id}", "result": result}
+
+@app.post("/manual-nmap/{asset_id}")
+async def trigger_api_nmap(asset_id: str):
+    result = await manual_nmap_basic(asset_id)
+    return {"message": f"Manual Nmap scan completed for {asset_id}", "result": result}
 
 
 @app.get("/result")
