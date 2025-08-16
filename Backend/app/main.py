@@ -3,6 +3,8 @@ from app.tasks import scan_asset
 from pymongo import MongoClient
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from app.scanner import manual_subfinder
+from app.scanner import manual_amass
 
 app = FastAPI()
 
@@ -24,10 +26,25 @@ collection = db["scan_results"]
 async def root():
     return {"message": "Running FastApi + celery + redis"}
 
+
 @app.post("/scan/{asset_id}")
 async def trigger_scan(asset_id: str):
     scan_asset.delay(asset_id)
     return {"message": f"Scan triggered for {asset_id}"}
+
+
+
+@app.post("/manual-subfinder/{asset_id}")
+async def trigger_api_subfinder(asset_id: str):
+    result = await manual_subfinder(asset_id)   # ✅ await here too
+    return {"message": f"Manual Subfinder scan completed for {asset_id}", "result": result}
+
+
+@app.post("/manual-amass/{asset_id}")
+async def trigger_api_amass(asset_id: str):
+    result = await manual_amass(asset_id)
+    return {"message": f"Manual Subfinder scan completed for {asset_id}", "result": result}
+
 
 @app.get("/result")
 def get_result():

@@ -5,6 +5,11 @@ import os
 import re
 from pymongo import MongoClient
 from datetime import datetime, timezone
+import io
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.mime.application import MIMEApplication
 
 output_dir = "reports"
 os.makedirs(output_dir, exist_ok= True)
@@ -139,3 +144,104 @@ def enrich_asset(asset):
     asyncio.run(send_email_with_attachments(email_to, subject, body, file_paths))
     print(f"Email sent to {email_to} with scan results.")
     
+async def manual_subfinder(asset):
+    print(f"Running Subfinder for the manual api trigger for {asset}")
+    
+    try:
+        # Capture subfinder output directly (no file)
+        result = subprocess.run(
+            ["/home/vedant/go/bin/subfinder", "-d", asset],
+            capture_output=True, text=True, check=True
+        )
+        subdomains_output = result.stdout.strip()
+        print(f"Subdomain is extracted for the domain: {asset}")
+        
+    except subprocess.CalledProcessError:
+        print(f"Failed to extract the subdomain for the domain: {asset}")
+        return None
+
+    # ---------- EMAIL INTEGRATION ----------
+    email_to = os.getenv("EMAIL_TO")
+    subject = f"Manual Subfinder Scan Completed for {asset}"
+    body = (
+        f"The subfinder scan for domain '{asset}' has been completed.\n"
+        f"Total subdomains: {len(subdomains_output.splitlines())}\n\n"
+        f"Results are attached as a .txt file."
+    )
+
+    # Create email
+    message = MIMEMultipart()
+    message["From"] = os.getenv("EMAIL_USER")
+    message["To"] = email_to
+    message["Subject"] = subject
+
+    # Attach body
+    message.attach(MIMEText(body, "plain"))
+
+    # Create in-memory file (BytesIO instead of disk path)
+    mem_file = io.BytesIO(subdomains_output.encode("utf-8"))
+    attachment = MIMEApplication(mem_file.read(), _subtype="txt")
+    attachment.add_header(
+        "Content-Disposition",
+        "attachment",
+        filename=f"{asset}_subfinder.txt"
+    )
+    message.attach(attachment)
+
+    # Send mail
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()
+        server.login(os.getenv("EMAIL_USER"), os.getenv("EMAIL_PASS"))
+        server.sendmail(os.getenv("EMAIL_USER"), email_to, message.as_string())
+
+    print(f"Email sent to {email_to} with subfinder results attached as txt file.")
+
+    return subdomains_output
+
+async def manual_amass(asset):
+    print(f"Running Subfinder for the manual api triggter for {asset}")
+    
+    try:
+        result_amass = subprocess.run(["amass", "enum", "-passive", "-d", asset], capture_output=True, text=True, check=True)
+        
+        amass_output = result_amass.stdout.strip()
+        print(f"Failed to extract for the the domain: {asset}")
+        
+    except subprocess.CalledProcessError:
+        print(f"Failed to extract the amass for the domain: {asset}")
+        return {"message": "Failed to run manual trigger for the amass"}
+    
+    email_to = os.getenv("EMAIL_TO")
+    subject = f"Manual Subfinder Scan Completed for {asset}"
+    body = (
+        f"The amass scan for domain '{asset}' has been completed.\n"
+        f"Total subdomains: {len(amass_output.splitlines())}\n\n"
+        f"Results are attached as a .txt file."
+    )
+    
+    message = MIMEMultipart()
+    message["From"] = os.getenv("EMAIL_USER")
+    message["To"] = email_to
+    message["Subject"] = subject
+    
+    message.attach(MIMEText(body, "plain"))
+    
+    mem_file = io.BytesIO(amass_output.encode("utf-8"))
+    attachment = MIMEApplication(mem_file.read(), _subtype="txt")
+    attachment.add_header(
+        "Content-Disposition",
+        "attachment",
+        filename=f"{asset}_amass.txt"
+    )
+    message.attach(attachment)
+    
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()
+        server.login(os.getenv("EMAIL_USER"), os.getenv("EMAIL_PASS"))
+        server.sendmail(os.getenv("EMAIL_USER"), email_to, message.as_string())
+        
+    print(f"Email sent to {email_to} with amass results attached as txt file.")
+    
+    return amass_output
+
+
