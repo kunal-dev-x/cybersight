@@ -199,7 +199,7 @@ async def manual_subfinder(asset):
     return subdomains_output
 
 async def manual_amass(asset):
-    print(f"Running Subfinder for the manual api triggter for {asset}")
+    print(f"Running Amass for the manual api triggter for {asset}")
     
     try:
         result_amass = subprocess.run(["amass", "enum", "-passive", "-d", asset], capture_output=True, text=True, check=True)
