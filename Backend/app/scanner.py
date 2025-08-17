@@ -198,6 +198,8 @@ async def manual_subfinder(asset):
 
     return subdomains_output
 
+
+
 async def manual_amass(asset):
     print(f"Running Amass for the manual api triggter for {asset}")
     
