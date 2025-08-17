@@ -343,3 +343,50 @@ async def manual_nmap_pro(asset):
     print(f"Email sent to {email_to} with nmap Pro results attached as txt file.")
 
     return nmap_output_pro
+
+async def manual_nmap_enterprise(asset):
+    print(f"Running Nmap enterprise scan for the manual api trigger for the {asset}")
+    
+    try:
+        # Stealth TCP + UDP + vulnerability detection + XML report (easy to parse in Python).
+        # nmap -sS -sU --script vuln example.com -oX report.xml
+        result = subprocess.run(["nmap", "-sS", "-sU", "--script", "vuln", asset], capture_output=True, text=True, check=True)
+        
+        nmap_output_enterprise = result.stdout.strip()
+        print(f"Stealth TCP + UDP + vulnerability detection...for the domain: {asset}")
+        
+    except subprocess.CalledProcessError:
+        print(f"Failed to performing Enterprise scanning for the domain: {asset}")
+        return {"message": "Error in running nmap enterprise"}
+    
+    email_to = os.getenv("EMAIL_TO")
+    subject = f"Manual Scan for nmap enterprise is completed for the domain {asset}"
+    body = (
+        f"The Nmap Enterprise scan for domain '{asset}' has been completed. \n"
+        f"Results are attached as a .txt file."
+    )
+    
+    message = MIMEMultipart()
+    message["From"] = os.getenv("EMAIL_USER")
+    message["To"] = email_to
+    message["Subject"] = subject
+    
+    message.attach(MIMEText(body, "plain"))
+    
+    mem_file = io.BytesIO(nmap_output_enterprise.encode("utf-8"))
+    attachment = MIMEApplication(mem_file.read(), _subtype="txt")
+    attachment.add_header(
+        "content-Disposition",
+        "attachment",
+        filename=f"{asset}_nmap_enterprise.txt"
+    )
+    message.attach(attachment)
+    
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()
+        server.login(os.getenv("EMAIL_USER"), os.getenv("EMAIL_PASS"))
+        server.sendmail(os.getenv("EMAIL_USER"), email_to, message.as_string())
+        
+    print(f"Email sent to {email_to} with nmap enterprise results attached as txt file.")
+    
+    return nmap_output_enterprise
