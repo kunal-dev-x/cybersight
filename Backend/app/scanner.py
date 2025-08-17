@@ -292,3 +292,52 @@ async def manual_nmap_basic(asset):
     print(f"Email sent to {email_to} with nmap results attached as txt file.")
     
     return nmap_output
+
+
+
+
+async def manual_nmap_pro(asset):
+    print(f"Running Nmap Pro scan for the manual api trigger for {asset}")
+
+    try:
+        # nmap -p- -T4 -A -v example.com
+        result = subprocess.run(["nmap", "-p-", "-A", asset], capture_output=True, text=True, check=True)
+
+        nmap_output_pro = result.stdout.strip()
+        print(f"Performing Pro Scan (Detailed scan with OS detection, version detection, script scanning, and traceroute)... for the domain: {asset}")
+    
+    except subprocess.CalledProcessError:
+        print(f"Failed to performing Pro scanning for the domain: {asset}")
+        return {"message": "Error in running nmap pro"}
+    
+    email_to = os.getenv("EMAIL_TO")
+    subject = f"Manual Scan for nmap Pro is completed for the the domain {asset}"
+    body = (
+        f"The Nmap Pro scan for domain '{asset}' has been completed. \n"
+        f"Results are attached as a .txt file."
+    )
+
+    message = MIMEMultipart()
+    message["From"] = os.getenv("EMAIL_USER")
+    message["To"] = email_to
+    message["Subject"] = subject
+
+    message.attach(MIMEText(body, "plain"))
+
+    mem_file = io.BytesIO(nmap_output_pro.encode("utf-8"))
+    attachment = MIMEApplication(mem_file.read(), _subtype="txt")
+    attachment.add_header(
+        "Content-Disposition",
+        "attachment",
+        filename=f"{asset}_nmap_pro.txt"
+    )
+    message.attach(attachment)
+
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()
+        server.login(os.getenv("EMAIL_USER"), os.getenv("EMAIL_PASS"))
+        server.sendmail(os.getenv("EMAIL_USER"), email_to, message.as_string())
+
+    print(f"Email sent to {email_to} with nmap Pro results attached as txt file.")
+
+    return nmap_output_pro
